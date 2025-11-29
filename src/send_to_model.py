@@ -65,7 +65,6 @@ def main():
 	print("Submitting generation request…")
 	request_id, polling_url = submit_generation(
 		prompt=prompt,
-		aspect_ratio="1:1",
 		input_image_path=input_image_path,
 		api_key=api_key,
 	)

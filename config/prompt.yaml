@@ -7,14 +7,9 @@ description: >
 model: flux-2-pro
 # model: flux-kontext-pro
 image: "sample_image5_nolable.png"
-prompt: >
-  { "scene": "A collection of colored boxes of various sizes and colors arranged on a white background. Pack the boxes close to each other minimising the white space while maintaining the size, shape, and colors of the original image."
+prompt: 
+  { "scene": "A collection of colored boxes of various sizes and colors arranged on a white background. Pack the boxes close to each other minimising the white space while maintaining the size, shape, and colors of the original image.",
     "subjects": [
-      {"type": "box", "color": "red", "size": "large"},
-      {"type": "box", "color": "blue", "size": "medium"},
-      {"type": "box", "color": "green", "size": "small"},
-      {"type": "box", "color": "yellow", "size": "large"},
-      {"type": "box", "color": "purple", "size": "medium"},
     ],
   }
    

@@ -10,7 +10,7 @@ from flux_generate import submit_generation
 from poll_results import poll_until_ready
 from validation import analyze_rectangles_and_empty_space
 from send_to_model import _load_prompt_from_yaml, _load_image_from_yaml, _save_image
-
+from preprocess import subjects_from_image
 
 def generate_and_validate(
     prompt: str,
@@ -148,26 +148,22 @@ def main():
     workspace_root = Path(__file__).resolve().parents[1]
     config_prompt_path = workspace_root / "config" / "prompt.yaml"
 
-    prompt = args.prompt or _load_prompt_from_yaml(config_prompt_path) or (
-        "Edit the input image to reduce occupied area while preserving recognizability and topology."
-    )
-
+    prompt = args.prompt or _load_prompt_from_yaml(config_prompt_path)
     input_image_path: Optional[Path] = None
     if args.input:
         ipath = Path(args.input)
         if ipath.exists():
             input_image_path = ipath
     else:
-        inferred = _load_image_from_yaml(config_prompt_path)
-        if inferred:
-            ipath = workspace_root / "data" / inferred
-            if ipath.exists():
-                input_image_path = ipath
+        raise ValueError("Input image path must be provided and exist.")
 
     if input_image_path:
         print(f"Using input image: {input_image_path}")
     else:
-        print("No input image provided or found; pure text-to-image mode.")
+        raise ValueError("Input image path must be provided and exist.")
+    
+    subjects = subjects_from_image(str(input_image_path))  # Just to ensure preprocessing works
+    prompt['subjects'] = subjects
 
     api_key = os.getenv("BFL_API_KEY")
     output_dir = workspace_root / args.output

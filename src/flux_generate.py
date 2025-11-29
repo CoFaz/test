@@ -1,7 +1,7 @@
 import os
 import base64
 import requests
-from typing import Optional, Tuple, Dict, Any
+from typing import Optional, Tuple, Dict, Any, Union
 import yaml
 from pathlib import Path
 
@@ -23,7 +23,7 @@ API_URL = get_api_url(Path("config/prompt.yaml"))
 
 
 def submit_generation(
-    prompt: str,
+    prompt: Union[str, Dict[str, Any], Any],
     aspect_ratio: str = "1:1",
     input_image_path: Optional[str] = None,
     api_key: Optional[str] = None,
@@ -39,8 +39,29 @@ def submit_generation(
     if api_key is None:
         api_key = os.getenv("BFL_API_KEY", "9f8ee884-d0e5-41e4-948b-d1e62f837c36")
 
+    # Coerce prompt to a string if a structured object (dict/list) was provided via YAML
+    prompt_str: str
+    if isinstance(prompt, (dict, list)):
+        try:
+            import json
+            # Prefer a compact description: if dict has scene + subjects, build human prompt
+            if isinstance(prompt, dict) and "scene" in prompt and "subjects" in prompt:
+                subjects = prompt.get("subjects") or []
+                if isinstance(subjects, list):
+                    subjects_txt = ", ".join([str(s) for s in subjects if s])
+                else:
+                    subjects_txt = str(subjects)
+                scene_txt = str(prompt.get("scene"))
+                prompt_str = f"{scene_txt}\nSubjects: {subjects_txt}" if subjects_txt else scene_txt
+            else:
+                prompt_str = json.dumps(prompt, ensure_ascii=False)
+        except Exception:
+            prompt_str = str(prompt)
+    else:
+        prompt_str = str(prompt)
+
     payload: Dict[str, Any] = {
-        "prompt": prompt,
+        "prompt": prompt_str,
         "aspect_ratio": aspect_ratio,
     }
 
@@ -62,7 +83,12 @@ def submit_generation(
         },
         json=payload,
     )
-
+    if response.status_code >= 400:
+        # Provide more debugging detail before raising
+        print("Generation request failed:")
+        print("Status:", response.status_code)
+        print("Response text:", response.text)
+        print("Payload sent:", payload)
     response.raise_for_status()
     data = response.json()
     request_id = data["id"]

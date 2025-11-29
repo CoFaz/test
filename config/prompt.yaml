@@ -6,6 +6,6 @@ description: >
 
 model: flux-2-pro
 # model: flux-kontext-pro
-image: "sample_image_5_nolable.png"
+image: "sample_image1_nonopt.png"
 prompt: >
-  pack the boxes close to each other minimising the white space, keep the size shape and color same
+  pack the boxes close to each other minimising the white space while maintaining the size, shape, and colors of the original image. 

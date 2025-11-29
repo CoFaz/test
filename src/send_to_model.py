@@ -56,9 +56,10 @@ def main():
 		"Edit the input image to reduce occupied area while preserving recognizability and topology."
 	)
 
-	input_image_path = os.getenv("INPUT_IMAGE_PATH", str(data_image_default if data_image_default.exists() else "")) or None
+	input_image_path = data_image_default if data_image_default.exists() else None
 	api_key = os.getenv("BFL_API_KEY")
-
+	print("input_image_path:", input_image_path)
+	print("Prompt:", prompt)
 	print("Submitting generation request…")
 	request_id, polling_url = submit_generation(
 		prompt=prompt,

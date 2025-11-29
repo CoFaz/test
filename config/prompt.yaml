@@ -5,34 +5,7 @@ description: >
   topology, and visual fidelity.
 
 prompt: >
-  Edit the input image by adjusting every shape so it occupies the minimum feasible area
-  without making objects unrecognizable. Actions (apply globally unless specified):
-  - Tighten contours: simplify and contract outlines to remove redundant space and vertices.
-  - Reduce internal whitespace: close or shrink holes, gaps, and negative space inside shapes.
-  - Pack shapes: move and compress shapes to reduce overall bounding-area while preserving relative ordering and adjacency.
-  - Preserve topology: do not merge distinct objects, break essential connections, or invert normals.
-  - Maintain appearance: keep original colors, textures, lighting, and key semantic details; avoid artifacts or unrealistic warping.
-  - Respect aspect hints: preserve object aspect ratios where it affects recognition; allow slight anisotropic scaling only to reduce area.
-  - Output must be the full canvas with edited shapes; do not crop out content or add unrelated elements.
-
-negative_prompt: >
-  Do not introduce severe distortion, occlusion, color shifts, or new objects.
-  Do not crop important content off-canvas or convert shapes into non-semantic blobs.
-
-quality_checks:
-  - All original semantic objects remain identifiable.
-  - Total occupied pixel area reduced compared to input.
-  - No new artifacts or seams visible at typical viewing scales.
-  - Shape adjacency and relative orderings preserved.
-
-suggested_parameters:
-  - area_reduction_target: "30-70% (adjustable)"
-  - preserve_topology: true
-  - max_local_deformation: "15% of local dimension"
-  - allow_small_scaling: true
-  - smoothing_strength: "low-to-medium"
-
-usage_notes: >
-  Use this prompt as the edit instruction for inpainting/transform operations.
-  Provide the original image as input and set masks only where shape boundaries may be altered;
-  avoid masking background unless background packing is required.
+  Industrial Design Visualization Prompt: 2D Computing PCB Board Layout. 
+  Spacing & Alignment: All lines and edges should be perfectly orthogonal or parallel to the board edges. You are given a starting image, you should keep all the starting components with the correct label and move them to make them fit closer together, reducing white space but without overlaps. 
+  Style Modifiers: 2D top-down view, clean lines.
+  Constraint: No shadows, gradients, reflections, or any elements that suggest 3D depth. The focus is on the geometric layout.

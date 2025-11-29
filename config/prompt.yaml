@@ -4,8 +4,11 @@ description: >
   so they occupy the minimum possible area while preserving recognizability,
   topology, and visual fidelity.
 
+# model: flux-2-pro
+model: flux-kontext-pro
 prompt: >
-  Industrial Design Visualization Prompt: 2D Computing PCB Board Layout. 
-  Spacing & Alignment: All lines and edges should be perfectly orthogonal or parallel to the board edges. You are given a starting image, you should keep all the starting components with the correct label and move them to make them fit closer together, reducing white space but without overlaps. 
-  Style Modifiers: 2D top-down view, clean lines.
-  Constraint: No shadows, gradients, reflections, or any elements that suggest 3D depth. The focus is on the geometric layout.
+  Edit the input image to reduce the occupied area of the shapes while preserving their recognizability and topology.
+  The shapes should be moved closer together to minimize white space without overlapping.
+  The edited image should maintain the same labels for each shape as in the input image.
+  Make sure the number of shapes and their color remain unchanged.
+  The size of the shapes should not change, only their positions should be adjusted to achieve a more compact arrangement.

@@ -5,16 +5,12 @@ from pathlib import Path
 from typing import Optional
 
 import requests
-
+import yaml
 from flux_generate import submit_generation
 from poll_results import poll_until_ready
 
 
 def _load_prompt_from_yaml(yaml_path: Path) -> Optional[str]:
-	try:
-		import yaml
-	except ImportError:
-		return None
 
 	if not yaml_path.exists():
 		return None

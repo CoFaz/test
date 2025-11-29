@@ -2,9 +2,24 @@ import os
 import base64
 import requests
 from typing import Optional, Tuple, Dict, Any
+import yaml
+from pathlib import Path
 
+def _get_model_from_yaml(yaml_path: Path) -> Optional[str]:
+    if not yaml_path.exists():
+        return None
+    data = yaml.safe_load(yaml_path.read_text())
+    return data.get("model") if isinstance(data, dict) else None
 
-API_URL = 'https://api.bfl.ai/v1/flux-kontext-pro'
+def get_api_url(yaml_path: Path) -> str:
+    model = _get_model_from_yaml(yaml_path)
+    print("Using model:", model)
+    if model:
+        return f"https://api.bfl.ai/v1/{model}"
+    else:
+        return "https://api.bfl.ai/v1/flux-kontext-pro"
+
+API_URL = get_api_url(Path("config/prompt.yaml"))
 
 
 def submit_generation(
@@ -36,7 +51,7 @@ def submit_generation(
     if input_image_path and os.path.exists(input_image_path):
         with open(input_image_path, "rb") as image_file:
             image_data = base64.b64encode(image_file.read()).decode("utf-8")
-            payload["image"] = image_data
+            payload["input_image"] = image_data
 
     response = requests.post(
         API_URL,

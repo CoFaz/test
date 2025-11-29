@@ -51,7 +51,7 @@ def _save_image(sample: str, output_dir: Path, filename_prefix: str = "flux_resu
 def main():
 	workspace_root = Path(__file__).resolve().parents[1]
 	config_prompt_path = workspace_root / "config" / "prompt.yaml"
-	data_image_default = workspace_root / "data" / f"{_load_image_from_yaml(config_prompt_path) or 'sample_image_5_nolable.png'}"
+	data_image_default = workspace_root / "data" / f"{_load_image_from_yaml(config_prompt_path)}"
 	output_dir = workspace_root / "output"
 
 	prompt = _load_prompt_from_yaml(config_prompt_path) or (

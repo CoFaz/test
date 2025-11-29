@@ -95,13 +95,13 @@ def analyze_rectangles_and_empty_space(image_path):
     # cv2.imshow("Occupied Mask (white = filled)", mask)
     # cv2.waitKey(0)
     # cv2.destroyAllWindows()
-
+    image_name = image_path.split("/")[-1].split(".")[0]    
     # Save results
-    cv2.imwrite("output/output_rectangles_labeled.jpg", img)
-    cv2.imwrite("output/mask_occupied_areas.jpg", mask)
+    cv2.imwrite(f"output/{image_name}_rectangles_labeled.jpg", img)
+    cv2.imwrite(f"output/{image_name}_mask_occupied_areas.jpg", mask)
 
     # Save to CSV
-    with open("output/rectangle_report.csv", "w", newline="") as f:
+    with open(f"output/{image_name}_rectangle_report.csv", "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["ID", "Area_px", "Width", "Height", "Color_RGB", "Percentage"])
         for r in rectangles:

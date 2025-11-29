@@ -17,6 +17,12 @@ def _load_prompt_from_yaml(yaml_path: Path) -> Optional[str]:
 	data = yaml.safe_load(yaml_path.read_text())
 	return data.get("prompt") if isinstance(data, dict) else None
 
+def _load_image_from_yaml(yaml_path: Path) -> Optional[str]:
+
+    if not yaml_path.exists():
+        return None
+    data = yaml.safe_load(yaml_path.read_text())
+    return data.get("image") if isinstance(data, dict) else None
 
 def _save_image(sample: str, output_dir: Path, filename_prefix: str = "flux_result") -> Path:
 	"""Save the returned sample (URL or base64 image) to output_dir and return the path."""
@@ -45,7 +51,7 @@ def _save_image(sample: str, output_dir: Path, filename_prefix: str = "flux_resu
 def main():
 	workspace_root = Path(__file__).resolve().parents[1]
 	config_prompt_path = workspace_root / "config" / "prompt.yaml"
-	data_image_default = workspace_root / "data" / "sample_image1_nonopt.png"
+	data_image_default = workspace_root / "data" / f"{_load_image_from_yaml(config_prompt_path) or 'sample_image_5_nolable.png'}"
 	output_dir = workspace_root / "output"
 
 	prompt = _load_prompt_from_yaml(config_prompt_path) or (

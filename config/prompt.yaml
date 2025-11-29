@@ -6,6 +6,7 @@ description: >
 
 # model: flux-2-pro
 model: flux-kontext-pro
+image: "sample_image_5_nolable.png"
 prompt: >
   Edit the input image to reduce the occupied area of the shapes while preserving their recognizability and topology.
   The shapes should be moved closer together to minimize white space without overlapping.

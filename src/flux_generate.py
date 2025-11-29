@@ -1,61 +1,86 @@
-# Install requests: pip install requests
-
 import os
 import base64
 import requests
-from pathlib import Path
+from typing import Optional, Tuple, Dict, Any
 
-# Optional: Set path to input image for image-to-image editing
-# Leave as None for text-to-image generation only
-input_image_path = "Sample.png"  # e.g., "path/to/your/image.png"
 
-# Prepare the request payload
-payload = {
-    'prompt': '''Industrial Design Visualization Prompt: 2D Computing PCB Board Layout
+API_URL = 'https://api.bfl.ai/v1/flux-kontext-pro'
 
-Spacing & Alignment: All lines and edges should be perfectly orthogonal or parallel to the board edges. You are given a starting image, you should keep all the starting components with the correct label and move them to make them fit closer together, reducing white space but without overlaps.
 
-Style Modifiers: 2D top-down view, clean lines.
+def submit_generation(
+    prompt: str,
+    aspect_ratio: str = "1:1",
+    input_image_path: Optional[str] = None,
+    api_key: Optional[str] = None,
+    extra_payload: Optional[Dict[str, Any]] = None,
+) -> Tuple[str, str]:
+    """Submit a generation/edit request and return (request_id, polling_url).
 
-Constraint: No shadows, gradients, reflections, or any elements that suggest 3D depth. The focus is on the geometric layout.''',
-    "aspect_ratio": "1:1"
-}
+    - If `input_image_path` is provided and exists, the image will be sent for image-to-image editing.
+    - If `api_key` is None, attempts to read from environment var `BFL_API_KEY`.
+    - `extra_payload` allows passing additional parameters supported by the API.
+    """
 
-# Add image input if provided (for image-to-image editing)
-if input_image_path and os.path.exists(input_image_path):
-    # Read and encode image as base64
-    with open(input_image_path, "rb") as image_file:
-        image_data = base64.b64encode(image_file.read()).decode('utf-8')
-        payload['image'] = image_data
-    print(f"Using input image: {input_image_path}")
-else:
-    print("Generating image from text prompt only (no input image)")
+    if api_key is None:
+        api_key = os.getenv("BFL_API_KEY", "9f8ee884-d0e5-41e4-948b-d1e62f837c36")
 
-request = requests.post(
-    'https://api.bfl.ai/v1/flux-kontext-pro',
-    headers={
-        'accept': 'application/json',
-        'x-key': '9f8ee884-d0e5-41e4-948b-d1e62f837c36',
-        'Content-Type': 'application/json',
-    },
-    json=payload,
-).json()
+    payload: Dict[str, Any] = {
+        "prompt": prompt,
+        "aspect_ratio": aspect_ratio,
+    }
 
-print(request)
-request_id = request["id"]
-polling_url = request["polling_url"]
-print(f"Request ID: {request_id}")
-print(f"Polling URL: {polling_url}")
+    if extra_payload:
+        payload.update(extra_payload)
 
-# Export polling_url to poll_results folder
-poll_results_dir = Path("poll_results")
-poll_results_dir.mkdir(exist_ok=True)
+    # Add image input if provided (for image-to-image editing)
+    if input_image_path and os.path.exists(input_image_path):
+        with open(input_image_path, "rb") as image_file:
+            image_data = base64.b64encode(image_file.read()).decode("utf-8")
+            payload["image"] = image_data
 
-with open(poll_results_dir / "polling_url.txt", "w") as f:
-    f.write(polling_url)
+    response = requests.post(
+        API_URL,
+        headers={
+            "accept": "application/json",
+            "x-key": api_key,
+            "Content-Type": "application/json",
+        },
+        json=payload,
+    )
 
-with open(poll_results_dir / "request_id.txt", "w") as f:
-    f.write(request_id)
+    response.raise_for_status()
+    data = response.json()
+    request_id = data["id"]
+    polling_url = data["polling_url"]
+    return request_id, polling_url
+
+
+if __name__ == "__main__":
+    # Fallback script behavior for manual runs
+    default_prompt = (
+        "Industrial Design Visualization Prompt: 2D Computing PCB Board Layout\n\n"
+        "Spacing & Alignment: All lines and edges should be perfectly orthogonal or parallel to the board edges. "
+        "You are given a starting image, you should keep all the starting components with the correct label and move "
+        "them to make them fit closer together, reducing white space but without overlaps.\n\n"
+        "Style Modifiers: 2D top-down view, clean lines.\n\n"
+        "Constraint: No shadows, gradients, reflections, or any elements that suggest 3D depth. "
+        "The focus is on the geometric layout."
+    )
+
+    req_id, poll_url = submit_generation(
+        prompt=default_prompt,
+        aspect_ratio="1:1",
+        input_image_path=os.getenv("INPUT_IMAGE_PATH", "data/sample_image1_nonopt.png"),
+        api_key=os.getenv("BFL_API_KEY"),
+    )
+
+    # Preserve original behavior: write poll info to files
+    from pathlib import Path
+    poll_results_dir = Path("output/poll_results")
+    poll_results_dir.mkdir(exist_ok=True)
+    (poll_results_dir / "polling_url.txt").write_text(poll_url)
+    (poll_results_dir / "request_id.txt").write_text(req_id)
+    print(f"Request ID: {req_id}\nPolling URL: {poll_url}")
 
 
 
